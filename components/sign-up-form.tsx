@@ -4,7 +4,7 @@ import { useActionState } from "react"
 import { useFormStatus } from "react-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2, Brain } from "lucide-react"
 import Link from "next/link"
 import { signUp } from "@/lib/actions"
@@ -38,9 +38,6 @@ export default function SignUpForm() {
             <span className="text-2xl font-bold font-sans text-primary">ClariNote</span>
           </div>
           <CardTitle className="text-2xl font-sans">Create your account</CardTitle>
-          <CardDescription className="font-serif">
-            Join thousands of users who are transforming their notes with AI
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="space-y-4">

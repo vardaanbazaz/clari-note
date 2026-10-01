@@ -34,28 +34,27 @@ export async function summarizeNote({
     return { ok: false, error: "Content is required", status: 400 }
   }
 
-  // Check user's subscription limits
-  const { data: profile } = await supabase.from("profiles").select("subscription_tier").eq("id", userId).single()
-
-  // Check monthly usage
-  const currentMonth = new Date().toISOString().slice(0, 7)
-  const { data: usage } = await supabase
-    .from("usage_tracking")
-    .select("summaries_generated")
-    .eq("user_id", userId)
-    .eq("month_year", currentMonth)
-    .single()
-
-  const currentUsage = usage?.summaries_generated || 0
-  const limits = {
-    free: 20,
-    pro: 200,
-    premium: -1, // unlimited
+  // Reserve one summary against the per-user monthly limit and the global daily
+  // ceiling before calling Gemini. Both limits live in claim_summary_slot() (see
+  // 07-global-summary-ceiling.sql) so clients can't bypass or raise them.
+  const { data: slot, error: slotError } = await supabase.rpc("claim_summary_slot")
+  if (slotError) {
+    console.error("Error claiming summary slot:", slotError)
+    return { ok: false, error: "Failed to generate summary. Please try again.", status: 500 }
   }
-
-  const userLimit = limits[profile?.subscription_tier as keyof typeof limits] || limits.free
-  if (userLimit !== -1 && currentUsage >= userLimit) {
-    return { ok: false, error: "Monthly summary limit reached. Please upgrade your plan.", status: 429 }
+  if (slot === "user_limit") {
+    return {
+      ok: false,
+      error: "Monthly summary limit reached (20). It resets on the 1st of next month (UTC).",
+      status: 429,
+    }
+  }
+  if (slot === "global_limit") {
+    return {
+      ok: false,
+      error: "ClariNote has hit its daily AI summary limit. Please try again tomorrow.",
+      status: 429,
+    }
   }
 
   // Generate summary based on type
@@ -106,12 +105,6 @@ export async function summarizeNote({
     } else {
       summaryRecord = data
     }
-  }
-
-  // Update usage tracking (clients can't write usage_tracking directly; see increment_usage in SQL)
-  const { error: usageError } = await supabase.rpc("increment_usage", { counter: "summaries_generated" })
-  if (usageError) {
-    console.error("Error updating usage:", usageError)
   }
 
   return { ok: true, summary, summaryType, processingTime, summaryId: summaryRecord?.id }

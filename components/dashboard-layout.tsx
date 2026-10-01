@@ -4,7 +4,6 @@ import type React from "react"
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Brain, Plus, Folder, FileText, Settings, LogOut, Menu, X, Star, Archive } from "lucide-react"
 import Link from "next/link"
 import { signOut } from "@/lib/actions"
@@ -71,9 +70,6 @@ export default function DashboardLayout({ children, user, profile, folders }: Da
               </Avatar>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{profile?.full_name || user?.email}</p>
-                <Badge variant="secondary" className="text-xs">
-                  {profile?.subscription_tier || "free"}
-                </Badge>
               </div>
             </div>
           </div>
