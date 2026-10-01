@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 
 export async function createCheckoutSession(priceId: string, planType: string) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -38,7 +38,7 @@ export async function createCheckoutSession(priceId: string, planType: string) {
 }
 
 export async function createPortalSession() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -97,7 +97,7 @@ export async function getSubscriptionLimits(tier: string) {
 }
 
 export async function getCurrentUsage(userId: string) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const currentMonth = new Date().toISOString().slice(0, 7)
 
   const { data: usage } = await supabase

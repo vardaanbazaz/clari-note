@@ -60,3 +60,5 @@ BEGIN
   END CASE;
 END;
 $$ LANGUAGE plpgsql;
+
+grant execute on function public.get_subscription_limits(text) to authenticated;

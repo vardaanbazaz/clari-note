@@ -5,7 +5,7 @@ import NotesGrid from "@/components/notes-grid"
 import DashboardHeader from "@/components/dashboard-header"
 
 export default async function DashboardPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

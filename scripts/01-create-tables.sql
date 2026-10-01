@@ -132,5 +132,24 @@ CREATE POLICY "Users can manage own note folders" ON public.note_folders
 CREATE POLICY "Users can view own usage" ON public.usage_tracking
   FOR SELECT USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can update own usage" ON public.usage_tracking
-  FOR ALL USING (auth.uid() = user_id);
+-- No client write policy on usage_tracking: counters are bumped only via
+-- public.increment_usage() (SECURITY DEFINER, see 05-lock-down-billing-and-usage.sql)
+
+-- Table-level privileges for the authenticated role (RLS policies above only filter rows)
+grant usage on schema public to authenticated;
+
+grant select, insert, update, delete on
+  public.notes,
+  public.summaries,
+  public.folders,
+  public.note_folders
+to authenticated;
+
+-- Profiles: billing columns (subscription_*, stripe_*) are written only by the
+-- Stripe webhook via service role. A column-level REVOKE can't carve columns out
+-- of a table-level UPDATE grant, so grant UPDATE on an allow-list instead.
+grant select on public.profiles to authenticated;
+grant update (full_name, avatar_url) on public.profiles to authenticated;
+
+-- Usage tracking: read-only for clients
+grant select on public.usage_tracking to authenticated;

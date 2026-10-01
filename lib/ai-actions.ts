@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { summarizeNote } from "@/lib/summarize"
 
 export async function generateSummary(noteId: string, summaryType = "auto") {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -53,7 +53,7 @@ export async function generateSummary(noteId: string, summaryType = "auto") {
 }
 
 export async function getSummaries(noteId: string) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -82,7 +82,7 @@ export async function getSummaries(noteId: string) {
 }
 
 export async function deleteSummary(summaryId: string) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -5,13 +5,14 @@ import NoteEditor from "@/components/note-editor"
 import AISummaryPanel from "@/components/ai-summary-panel"
 
 interface NotePageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export default async function NotePage({ params }: NotePageProps) {
-  const supabase = createClient()
+  const { id } = await params
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -34,7 +35,7 @@ export default async function NotePage({ params }: NotePageProps) {
         )
       )
     `)
-    .eq("id", params.id)
+    .eq("id", id)
     .eq("user_id", user.id)
     .single()
 
@@ -71,7 +72,7 @@ export default async function NotePage({ params }: NotePageProps) {
               <NoteEditor folders={folders || []} note={noteWithFolder} isEditing={true} />
             </div>
             <div className="lg:col-span-1">
-              <AISummaryPanel noteId={params.id} noteContent={note.content} />
+              <AISummaryPanel noteId={id} noteContent={note.content} />
             </div>
           </div>
         </main>

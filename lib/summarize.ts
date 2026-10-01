@@ -1,11 +1,15 @@
 import { generateText } from "ai"
-import { openai } from "@ai-sdk/openai"
+import { google } from "@ai-sdk/google"
 import type { createClient } from "@/lib/supabase/server"
 
 // Server-only helper. Deliberately NOT a "use server" module: exporting this from
 // one would expose it as a client-callable action that trusts the caller's userId.
 
-type SupabaseClient = ReturnType<typeof createClient>
+// Gemini 3.x uses thinkingLevel (not thinkingBudget); "minimal" is the lowest level, not fully off.
+// google() targets the generateContent endpoint (legacy but fully supported), not the Interactions API.
+const SUMMARY_MODEL = "gemini-3.5-flash-lite"
+
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>
 
 type SummarizeParams = {
   supabase: SupabaseClient
@@ -73,9 +77,10 @@ export async function summarizeNote({
   const startTime = Date.now()
 
   const { text: summary } = await generateText({
-    model: openai("gpt-4o-mini"),
+    model: google(SUMMARY_MODEL),
     prompt,
-    maxTokens: 500,
+    maxOutputTokens: 500,
+    providerOptions: { google: { thinkingConfig: { thinkingLevel: "minimal" } } },
   })
 
   const processingTime = Date.now() - startTime
@@ -90,7 +95,7 @@ export async function summarizeNote({
         user_id: userId,
         summary_text: summary,
         summary_type: summaryType,
-        ai_model: "gpt-4o-mini",
+        ai_model: SUMMARY_MODEL,
         processing_time: processingTime,
       })
       .select()
@@ -103,18 +108,11 @@ export async function summarizeNote({
     }
   }
 
-  // Update usage tracking
-  await supabase.from("usage_tracking").upsert(
-    {
-      user_id: userId,
-      month_year: currentMonth,
-      summaries_generated: currentUsage + 1,
-    },
-    {
-      onConflict: "user_id,month_year",
-      ignoreDuplicates: false,
-    },
-  )
+  // Update usage tracking (clients can't write usage_tracking directly; see increment_usage in SQL)
+  const { error: usageError } = await supabase.rpc("increment_usage", { counter: "summaries_generated" })
+  if (usageError) {
+    console.error("Error updating usage:", usageError)
+  }
 
   return { ok: true, summary, summaryType, processingTime, summaryId: summaryRecord?.id }
 }

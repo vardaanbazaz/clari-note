@@ -5,7 +5,7 @@ import BillingContent from "@/components/billing-content"
 import { getCurrentUsage, getSubscriptionLimits } from "@/lib/subscription-actions"
 
 export default async function BillingPage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -4,7 +4,7 @@ import DashboardLayout from "@/components/dashboard-layout"
 import NoteEditor from "@/components/note-editor"
 
 export default async function NewNotePage() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

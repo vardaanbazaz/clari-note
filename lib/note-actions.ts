@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 
 export async function createNote(prevState: any, formData: FormData) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -56,19 +56,11 @@ export async function createNote(prevState: any, formData: FormData) {
       })
     }
 
-    // Update usage tracking
-    const currentMonth = new Date().toISOString().slice(0, 7) // YYYY-MM format
-    await supabase.from("usage_tracking").upsert(
-      {
-        user_id: user.id,
-        month_year: currentMonth,
-        notes_created: 1,
-      },
-      {
-        onConflict: "user_id,month_year",
-        ignoreDuplicates: false,
-      },
-    )
+    // Update usage tracking (clients can't write usage_tracking directly; see increment_usage in SQL)
+    const { error: usageError } = await supabase.rpc("increment_usage", { counter: "notes_created" })
+    if (usageError) {
+      console.error("Error updating usage:", usageError)
+    }
 
     revalidatePath("/dashboard")
     return { success: true, noteId: note.id }
@@ -79,7 +71,7 @@ export async function createNote(prevState: any, formData: FormData) {
 }
 
 export async function updateNote(noteId: string, prevState: any, formData: FormData) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -141,7 +133,7 @@ export async function updateNote(noteId: string, prevState: any, formData: FormD
 }
 
 export async function deleteNote(noteId: string) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -166,7 +158,7 @@ export async function deleteNote(noteId: string) {
 }
 
 export async function toggleNoteFavorite(noteId: string, isFavorite: boolean) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
