@@ -1,30 +1,30 @@
 # ClariNote
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+Markdown notes with version history, in your browser.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/vardaan-bajajs-projects/v0-clari-note)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/projects/KFAfMVbofRh)
+This is a rebuild in progress. At this stage the app is an empty shell: the note list, editor and storage arrive in later steps.
 
-## Overview
+## Where data lives
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+Notes will be stored in your browser (IndexedDB) on your device. There are no accounts and no server.
 
-## Deployment
+## What leaves the device
 
-Your project is live at:
+Nothing, today. The planned AI summary feature will send note text to Google Gemini, only when you ask for it and only after showing you what will be sent, using your own API key.
 
-**[https://vercel.com/vardaan-bajajs-projects/v0-clari-note](https://vercel.com/vardaan-bajajs-projects/v0-clari-note)**
+## Development
 
-## Build your app
+Requires Node 22.12 or newer.
 
-Continue building your app on:
+```
+npm install
+npm run dev        # start the dev server
+npm run build      # typecheck and build to dist/
+npm test           # unit tests, single worker
+npm run lint       # ESLint
+npm run preview    # serve the build
+```
 
-**[https://v0.app/chat/projects/KFAfMVbofRh](https://v0.app/chat/projects/KFAfMVbofRh)**
+## Licence
 
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+MIT. See `LICENSE`.
